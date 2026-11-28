@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../state.js');const now=1000000000;
+test('fresh defaults',()=>{const s=S.fresh(now);assert.equal(s.version,1);assert.equal(s.bond,0);assert.equal(s.sleeping,false)});
+test('feeding clamped and bond increases',()=>{const s=S.fresh(now);S.act(s,'eat',now);assert.equal(s.food,100);assert.equal(s.bond,2)});
+test('kiss and nuzzle',()=>{const s=S.fresh(now);S.act(s,'shy',now);S.act(s,'nuzzle',now);assert.equal(s.bond,5);assert.equal(s.mood,100)});
+test('sleep recovery and wake',()=>{const s=S.fresh(now);s.energy=20;S.act(s,'sleep',now);S.advance(s,now+3600000);assert.equal(s.energy,50);assert.equal(s.sleeping,true);S.act(s,'wake',now+3600000);assert.equal(s.sleeping,false)});
+test('offline time capped and bond retained',()=>{const s=S.fresh(now);s.bond=50;S.advance(s,now+100*3600000);assert.ok(Math.abs(s.food-65.8)<.001);assert.equal(s.bond,50)});
+test('decay floor and low values not raised',()=>{const s=S.fresh(now);s.food=31;s.energy=12;S.advance(s,now+3600000);assert.equal(s.food,30);assert.equal(s.energy,12)});
+test('invalid backup rejected',()=>{assert.throws(()=>S.validate({version:99}));assert.throws(()=>S.validate({...S.fresh(now),food:200}));assert.throws(()=>S.validate({...S.fresh(now),bond:-1}))});
+test('storage roundtrip',()=>{const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};const s=S.fresh(now);S.act(s,'eat',now);S.save(storage,s);assert.deepEqual(S.load(storage,now),s)});
+test('future time and unknown action',()=>{const s=S.validate(S.fresh(now+100),now);assert.equal(s.updatedAt,now);assert.throws(()=>S.act(s,'unknown',now))});
