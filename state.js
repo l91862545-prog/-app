@@ -2,7 +2,7 @@
 const KEY='moonlit-pet.v1',keys=['food','mood','energy','clean'],MAX_GAP=8*3600000,clamp=(n,min=0,max=100)=>Math.min(max,Math.max(min,n));
 const countKeys=['eat','nuzzle','shy','poke','angry','bath','work','sleep','walk','gifts'];
 const giftTexts={flower:['今天的小花，給我家老婆。','路過一朵漂亮的花，想送給妳。','喏，收好。今天也要開開心心。'],letter:['不用每天打卡，想來看看我就好。','今天也留一點時間給妳自己，其他的慢慢來。','小屋的燈亮著，妳想來就來。','老婆，今天的抱抱先寄存在這裡。']};
-function fresh(now=Date.now()){return {version:2,food:85,mood:90,energy:90,clean:90,bond:0,sleeping:false,autoWalk:true,autoDaily:true,reduceMotion:false,updatedAt:now,recordStart:now,lastSeenAt:0,lastAction:'',lastActionAt:0,lastGiftDay:'',counts:Object.fromEntries(countKeys.map(k=>[k,0])),gifts:[]};}
+function fresh(now=Date.now()){return {version:2,cozy:{companion:false,night:false,pets:true,weather:"auto"},food:85,mood:90,energy:90,clean:90,bond:0,sleeping:false,autoWalk:true,autoDaily:true,reduceMotion:false,updatedAt:now,recordStart:now,lastSeenAt:0,lastAction:'',lastActionAt:0,lastGiftDay:'',counts:Object.fromEntries(countKeys.map(k=>[k,0])),gifts:[]};}
 function validate(data,now=Date.now()){
  if(!data||typeof data!=='object'||![1,2].includes(data.version))throw Error('不相容的備份版本');
  for(const k of keys)if(!Number.isFinite(data[k])||data[k]<0||data[k]>100)throw Error('數值格式錯誤');
@@ -12,6 +12,7 @@ function validate(data,now=Date.now()){
  if(data.version===1){s.lastSeenAt=s.updatedAt;return s;}
  for(const k of ['recordStart','lastSeenAt','lastActionAt']){if(!Number.isFinite(data[k])||data[k]<0)throw Error('紀錄時間錯誤');s[k]=Math.min(data[k],now);}
  if(typeof data.autoDaily!=='boolean'||typeof data.lastAction!=='string'||(data.lastAction&&!Object.hasOwn(changes,data.lastAction))||typeof data.lastGiftDay!=='string'||!/^$|^\d{4}-\d{2}-\d{2}$/.test(data.lastGiftDay))throw Error('日常設定錯誤');
+ if(data.cozy&&typeof data.cozy==='object'){for(const k of ['companion','night','pets'])if(typeof data.cozy[k]==='boolean')s.cozy[k]=data.cozy[k];if(['auto','clear','cloud','rain','snow'].includes(data.cozy.weather))s.cozy.weather=data.cozy.weather;if(s.cozy.night)s.cozy.companion=false;}
  s.autoDaily=data.autoDaily;s.lastAction=data.lastAction;s.lastGiftDay=data.lastGiftDay;
  for(const k of countKeys){const v=data.counts?.[k];if(!Number.isSafeInteger(v)||v<0||v>1e9)throw Error('紀念冊數值錯誤');s.counts[k]=v;}
  if(!Array.isArray(data.gifts)||data.gifts.length>365)throw Error('收藏格式錯誤');
@@ -24,6 +25,6 @@ function act(s,a,now=Date.now()){if(!Object.hasOwn(changes,a))throw Error('未�
 function day(now){const d=new Date(now);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function gift(s,now=Date.now(),random=Math.random){if(s.lastGiftDay===day(now))return null;const type=s.counts.gifts===0||random()<.65?'flower':'letter';const g={type,at:now,text:Math.min(giftTexts[type].length-1,Math.floor(random()*giftTexts[type].length))};s.gifts.unshift(g);s.gifts=s.gifts.slice(0,365);s.lastGiftDay=day(now);s.counts.gifts=Math.min(1e9,s.counts.gifts+1);return g;}
 function greeting(last,now=Date.now()){if(!last)return 'first';const gap=Math.max(0,now-last);return gap>=12*3600000||day(last)!==day(now)&&gap>=3600000?'day':gap>=2*3600000?'long':gap>=60000?'short':'quick';}
-function load(storage,now=Date.now()){const raw=storage.getItem(KEY);return raw?advance(validate(JSON.parse(raw),now),now):fresh(now);}
+function load(storage,now=Date.now()){const raw=storage.getItem(KEY);if(!raw)return fresh(now);const s=validate(JSON.parse(raw),now);s.updatedAt=now;return s;}
 function save(storage,s){storage.setItem(KEY,JSON.stringify(s));}
 const api={KEY,keys,countKeys,giftTexts,fresh,validate,advance,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);
