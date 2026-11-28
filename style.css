@@ -14,3 +14,13 @@
 .actor.bed-sleep .shadow{display:none}.actor.bed-sleep .sprite{animation:none}.actor.bed-sleep .head,.actor.bed-sleep .belly{width:75%;height:50%;left:12%}.actor.bed-sleep .head{top:0}.actor.bed-sleep .belly{top:50%}
 .pet{border:0;padding:0;background-color:transparent;pointer-events:auto;cursor:pointer}.pet.pair{left:3%;width:32%;background-image:url('assets/pets_cuddle.webp');}.pet.pair.sleep-pair{left:var(--rug-x);bottom:auto;top:var(--rug-y);width:31%;aspect-ratio:1.5;background-image:url('assets/pets_sleep.png');background-size:contain;background-position:center!important;transform:translate(-50%,-50%);animation:petBreath 4s ease-in-out infinite;}.room.night-mode .pet.sleep-pair{filter:brightness(.83)}@keyframes petBreath{0%,100%{transform:translate(-50%,-50%) scaleY(1)}50%{transform:translate(-50%,-50%) scaleY(1.025)}}
 #noteProp{position:absolute;bottom:17%;right:6%;width:13%;min-width:40px;max-width:76px;aspect-ratio:1;z-index:4;border:0;background:transparent;padding:0;cursor:pointer;}#noteProp img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #694c3845)}#noteProp[hidden]{display:none}.note-letter{margin:14px 0;padding:18px;background:#fffdf7;border:1px solid #e7d5c8;border-radius:10px;line-height:1.8}.note-letter small,.note-sign{color:var(--muted)}.note-sign{text-align:right;margin-bottom:0}.reduced .pet.sleep-pair{animation:none}@media(prefers-reduced-motion:reduce){.pet.sleep-pair{animation:none}}
+
+/* v3.1.1: bed layout and quiet sleep */
+.room.bed-rest .speech{top:42px;left:50%;max-width:78%;font-size:12px;padding:7px 12px;animation:bedMessage 6s forwards;}
+.room.bed-rest .speech:after{display:none}
+.room.bed-rest .hint{bottom:7px;z-index:4;animation:bedMessage 5s forwards;pointer-events:none}
+@keyframes bedMessage{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+.room .actor.bed-sleep{transform:translate(-50%,-50%) rotate(-6deg)}
+
+.room[data-actor-mode=work] .pet.lumi,.room[data-actor-mode=hug_amber] .pet.lumi{left:auto;right:3%;width:23%}
+.room[data-actor-mode=hug_lumi] .pet.amber{right:3%;width:23%}
