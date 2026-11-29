@@ -24,3 +24,6 @@
 
 .room[data-actor-mode=work] .pet.lumi,.room[data-actor-mode=hug_amber] .pet.lumi{left:auto;right:3%;width:23%}
 .room[data-actor-mode=hug_lumi] .pet.amber{right:3%;width:23%}
+
+/* v3.2: keep goodnight message left of the sleeping sprite */
+.room.bed-rest .speech{top:clamp(80px,32%,170px);left:9px;transform:none;width:28%;max-width:28%;font-size:12px;padding:7px 8px;overflow-wrap:anywhere;}
