@@ -13,6 +13,7 @@ function makeNote(s,now=Date.now(),random=Math.random){if(s.home.pendingNote||s.
 function readNote(s){const n=s.home.pendingNote;if(!n)return null;s.home.pendingNote=null;s.home.notes.unshift(n);s.home.notes=s.home.notes.slice(0,365);return n;}
 function countHome(s,k,n=1){if(['hugs','companionMs','amber','lumi','pairs'].includes(k))s.home[k]=Math.min(Number.MAX_SAFE_INTEGER,s.home[k]+Math.max(0,Math.floor(n)));}
 function fresh(now=Date.now()){return {version:2,home:homeFresh(),extras:{napUntil:0,sound:false,volume:35,rain:true,page:true,purr:true,christmas:"auto"},cozy:{companion:false,night:false,pets:true,weather:"auto"},food:85,mood:90,energy:90,clean:90,bond:0,sleeping:false,autoWalk:true,autoDaily:true,reduceMotion:false,updatedAt:now,recordStart:now,lastSeenAt:0,lastAction:'',lastActionAt:0,lastGiftDay:'',counts:Object.fromEntries(countKeys.map(k=>[k,0])),gifts:[]};}
+function resetStatus(s,now=Date.now()){const f=fresh(now);return {...s,...Object.fromEntries(keys.map(k=>[k,f[k]])),sleeping:false,updatedAt:now,lastAction:'',lastActionAt:0,home:{...s.home,room:'living'},cozy:{...s.cozy,night:false,companion:false},extras:{...s.extras,napUntil:0}};}
 function validate(data,now=Date.now()){
  if(!data||typeof data!=='object'||![1,2].includes(data.version))throw Error('不相容的備份版本');
  for(const k of keys)if(!Number.isFinite(data[k])||data[k]<0||data[k]>100)throw Error('數值格式錯誤');
@@ -37,4 +38,4 @@ function gift(s,now=Date.now(),random=Math.random){if(s.lastGiftDay===day(now))r
 function greeting(last,now=Date.now()){if(!last)return 'first';const gap=Math.max(0,now-last);return gap>=12*3600000||day(last)!==day(now)&&gap>=3600000?'day':gap>=2*3600000?'long':gap>=60000?'short':'quick';}
 function load(storage,now=Date.now()){const raw=storage.getItem(KEY);if(!raw)return fresh(now);const s=validate(JSON.parse(raw),now);s.updatedAt=now;return s;}
 function save(storage,s){storage.setItem(KEY,JSON.stringify(s));}
-const api={giftNames,hugFollowup,homeFresh,noteTexts,makeNote,readNote,countHome,KEY,keys,countKeys,giftTexts,fresh,validate,advance,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);
+const api={giftNames,hugFollowup,homeFresh,noteTexts,makeNote,readNote,countHome,KEY,keys,countKeys,giftTexts,fresh,resetStatus,validate,advance,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);
