@@ -36,3 +36,10 @@
 .actions .walk-btn{grid-column:span 1;flex-direction:column;gap:0}.actions #kneelBtn{font-size:inherit}.room[data-actor-mode=kneel] .shadow{display:none}
 
 .reset-tools{margin-top:16px;padding-top:12px;border-top:1px solid #e5d4c6}.reset-tools h3{font-size:1rem;margin:0 0 6px}#factoryResetBtn{color:#a34646;border-color:#d8aaa4}
+
+/* v3.7.0: transient action scenes; the saved home room remains unchanged. */
+.room[data-actor-mode=bath]{background-image:url('assets/bathroom.webp');background-position:center 10%;}
+.room[data-actor-mode=work]{background-image:url('assets/study.webp');background-position:center 10%;}
+.room:is([data-actor-mode=bath],[data-actor-mode=work]) :is(#windowScene,#christmasLayer,#noteProp,#giftPreview){display:none;}
+/* Work keeps the existing Lumi-only rule; bathing has no separate pets. */
+.room[data-actor-mode=bath] .pet{display:none;}
