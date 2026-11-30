@@ -1,0 +1,8 @@
+Moonlit Radio | music integrated as in-game background tracks
+秋日小屋 — Piano Autumn / AtlasAudio / Pixabay track ID 621589
+陪老公上班 — Lo-fi / ZephiraMusic / Pixabay track ID 581502
+月亮還沒睡 — Dreamy Ambient / MarloweMusic / Pixabay track ID 587567
+Source: user-supplied MP3 downloads from Pixabay; identifiers from original filenames.
+Platform license summary: https://pixabay.com/service/license-summary/
+Modified: loudness normalization and 128 kbps MP3 encoding. No standalone music download feature.
+Individual track pages and download-specific license certificates not independently verified in this build. Retain original certificates and confirm public hosting compliance before deployment.
