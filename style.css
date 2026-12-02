@@ -55,3 +55,15 @@
 .cheek-left{left:35%;}.cheek-right{left:52%;}
 .hit.cheek[hidden]{display:none!important;}
 .hit.cheek:focus-visible{outline:2px solid #b67b91;outline-offset:1px;}
+
+/* v4.0.4 — separate butt-poke action, no extra action row */
+.cozy-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cozy-actions #buttBtn{background:#fff0e3;color:#92634f;font-size:12px;white-space:nowrap;padding:4px 2px}
+.cozy-actions #buttBtn.active{background:#f1ded0;border-color:#c49f86}
+.cozy-actions #buttBtn:disabled{opacity:.45;cursor:default}
+.actor.butt-flee{transition:left .14s ease-out}
+.actor.butt-away{visibility:hidden;pointer-events:none}
+.room.hammer-impact{animation:hammer-impact .17s ease-out}
+@keyframes hammer-impact{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0)}}
+.reduced .room.hammer-impact{animation:none}
+@media(prefers-reduced-motion:reduce){.room.hammer-impact{animation:none}.actor.butt-flee{transition:none}}
