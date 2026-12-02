@@ -80,11 +80,73 @@ for(const b of actor.querySelectorAll('[data-cheek]')){
  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)cheekAction(false,b.dataset.cheek);}});
 }
 window.addEventListener('blur',cancelCheekPress);document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelCheekPress();resetCheek();resetButt();if(buttModes.has(mode))idle();}});
-$('kneelBtn').addEventListener('click',kneel);$('settings').addEventListener('click',()=>{render();$('settingsMsg').textContent='';testControls();dialog.showModal()});$('radioBtn').addEventListener('click',()=>{renderRadio();radioDialog.showModal()});$('closeRadio').addEventListener('click',()=>radioDialog.close());$('radioDialog').addEventListener('click',e=>{if(e.target===radioDialog)radioDialog.close();});$('closeSettings').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});$('autoWalk').addEventListener('change',e=>{state.autoWalk=e.target.checked;save()});$('autoDaily').addEventListener('change',e=>{state.autoDaily=e.target.checked;save()});$('reduceMotion').addEventListener('change',e=>{state.reduceMotion=e.target.checked;render();save();state.sleeping?sleepVisual(false):idle()});$('exportBtn').addEventListener('click',()=>{tick();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`曜一隻-備份-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('settingsMsg').textContent='備份已送出，請確認下載檔案。'});$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>250000)throw Error('檔案過大');let candidate=S.validate(JSON.parse(await f.text()));if(!confirm('匯入將取代目前的小曜存檔，確定嗎？'))return;clearTimeout(napTimer);napActive=false;state=candidate;if(state.extras.napUntil&&!state.cozy.night){state.sleeping=false;state.extras.napUntil=0;}state.updatedAt=Date.now();protectOldSave=false;render();save();state.sleeping?sleepVisual(false):idle(true);$('settingsMsg').textContent='備份已匯入。'}catch(err){$('settingsMsg').textContent='匯入失敗：'+err.message}});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});$('installBtn').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else{$('installHelp').hidden=false;$('installHelp').textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)?'用 Safari 開啟本頁，點分享 → 加入主畫面。':'用 Chrome 或 Edge 的選單選擇「安裝應用程式」或「加到主畫面」。'}});function openAlbum(){
- const dayCount=Math.max(1,Math.floor((new Date(S.day(Date.now())+'T00:00:00')-new Date(S.day(state.recordStart)+'T00:00:00'))/86400000+.5)+1);$('days').textContent=`一起生活的第 ${dayCount} 天（新版紀錄）`;
- const stats=$('albumStats');stats.replaceChildren();for(const [key,label] of [['shy','親親'],['nuzzle','摸摸'],['poke','戳戳'],['angry','氣噗噗'],['eat','餵食'],['gifts','收到禮物']]){const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');b.textContent=state.counts[key];t.textContent=label;d.append(b,t);stats.append(d);}
- $('giftCount').textContent=`· ${state.counts.gifts} 份`;$('giftList').replaceChildren();if(!state.gifts.length){const p=document.createElement('p');p.className='muted';p.textContent='還沒有收藏。陪小曜待一會兒，他可能會送妳小驚喜。';$('giftList').append(p);}for(const g of state.gifts){const d=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p'),t=document.createElement('small');d.className='gift-card';h.textContent=S.giftNames[g.type];const im=new Image();im.className='album-gift-image';im.src='assets/'+(g.type==='flower'?'flower.webp':g.type==='letter'?'love_note.png':g.type+'.webp');if(g.type!=='flower')d.append(im);p.textContent=S.giftTexts[g.type][g.text];t.textContent=new Date(g.at).toLocaleString('zh-TW');d.append(h,p,t);$('giftList').append(d);}renderHomeAlbum();album.showModal();}
-$('albumBtn').addEventListener('click',openAlbum);$('closeAlbum').addEventListener('click',()=>{album.close();lastInteraction=Date.now()});
+$('kneelBtn').addEventListener('click',kneel);$('settings').addEventListener('click',()=>{render();$('settingsMsg').textContent='';testControls();dialog.showModal()});$('radioBtn').addEventListener('click',()=>{renderRadio();radioDialog.showModal()});$('closeRadio').addEventListener('click',()=>radioDialog.close());$('radioDialog').addEventListener('click',e=>{if(e.target===radioDialog)radioDialog.close();});$('closeSettings').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});$('autoWalk').addEventListener('change',e=>{state.autoWalk=e.target.checked;save()});$('autoDaily').addEventListener('change',e=>{state.autoDaily=e.target.checked;save()});$('reduceMotion').addEventListener('change',e=>{state.reduceMotion=e.target.checked;render();save();state.sleeping?sleepVisual(false):idle()});$('exportBtn').addEventListener('click',()=>{tick();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`曜一隻-備份-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('settingsMsg').textContent='備份已送出，請確認下載檔案。'});$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>2000000)throw Error('檔案過大（上限 2 MB）');let candidate=S.validate(JSON.parse(await f.text()));if(!confirm('匯入將取代目前的小曜存檔，確定嗎？'))return;clearTimeout(napTimer);napActive=false;state=candidate;if(state.extras.napUntil&&!state.cozy.night){state.sleeping=false;state.extras.napUntil=0;}state.updatedAt=Date.now();protectOldSave=false;render();save();state.sleeping?sleepVisual(false):idle(true);$('settingsMsg').textContent='備份已匯入。'}catch(err){$('settingsMsg').textContent='匯入失敗：'+err.message}});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});$('installBtn').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else{$('installHelp').hidden=false;$('installHelp').textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)?'用 Safari 開啟本頁，點分享 → 加入主畫面。':'用 Chrome 或 Edge 的選單選擇「安裝應用程式」或「加到主畫面」。'}});const collectionGroups=[
+ ['🍰 小蛋糕',Object.keys(S.giftNames).filter(k=>k.startsWith('cake_'))],
+ ['🎀 小玩具與禮物',Object.keys(S.giftNames).filter(k=>!k.startsWith('cake_')&&!['flower','letter'].includes(k))],
+ ['💐 特別收藏',['flower','letter']]
+];
+const giftImagePath=t=>'assets/'+(t==='letter'?'love_note.png':t+'.webp');
+const receivedDate=at=>at>0?new Date(at).toLocaleString('zh-TW'):'日期未記錄';
+function setAlbumTab(tab){
+ const records=tab==='records';$('albumRecords').hidden=!records;$('albumCollection').hidden=records;
+ for(const b of document.querySelectorAll('[data-album-tab]')){const on=b.dataset.albumTab===tab;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));}
+ album.scrollTop=0;
+}
+function openAlbum(){
+ const dayCount=Math.max(1,Math.floor((new Date(S.day(Date.now())+'T00:00:00')-new Date(S.day(state.recordStart)+'T00:00:00'))/86400000+.5)+1);
+ $('days').textContent=`一起生活的第 ${dayCount} 天（新版紀錄）`;
+ const stats=$('albumStats');stats.replaceChildren();
+ for(const [value,label] of [[state.counts.shy,'親親'],[state.counts.nuzzle,'摸摸'],[state.counts.poke,'戳戳'],[state.counts.angry,'氣噗噗'],[state.counts.eat,'餵食'],[state.counts.gifts,'收到禮物'],[state.home.hugs,'抱抱'],[Math.floor(state.home.companionMs/60000)+' 分','累計陪伴'],[state.home.amber,'遇見琥珀'],[state.home.lumi,'遇見 Lumi'],[state.home.pairs,'雙寵貼貼']]){
+  const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');b.textContent=value;t.textContent=label;d.append(b,t);stats.append(d);
+ }
+ renderCollection();setAlbumTab('records');album.showModal();
+}
+for(const b of document.querySelectorAll('[data-album-tab]'))b.addEventListener('click',()=>setAlbumTab(b.dataset.albumTab));
+$('toCollection').addEventListener('click',()=>setAlbumTab('collection'));
+$('albumBtn').addEventListener('click',openAlbum);
+$('closeAlbum').addEventListener('click',()=>{album.close();lastInteraction=Date.now()});
+$('closeCollectDetail').addEventListener('click',()=>$('collectDetail').close());
+function showCollectionDetail(type){
+ const gs=state.gifts.filter(g=>g.type===type);if(!gs.length)return;
+ $('collectDetailTitle').textContent=S.giftNames[type];
+ const im=$('collectDetailImage');im.hidden=false;im.src=giftImagePath(type);im.alt=S.giftNames[type];
+ $('collectDetailText').textContent=S.giftTexts[type][gs[0].text]||'';
+ $('collectDetailMeta').textContent=`收藏 ${gs.length} 份 · 首次收到：${receivedDate(gs[gs.length-1].at)}`;
+ const list=$('collectDetailHistory');list.replaceChildren();
+ for(const g of gs){const el=document.createElement('p');el.textContent=`${receivedDate(g.at)} · ${S.giftTexts[type][g.text]||''}`;list.append(el);}
+ $('collectDetail').showModal();
+}
+function showNoteDetail(n,index){
+ $('collectDetailTitle').textContent=`第 ${index} 張小紙條`;$('collectDetailImage').hidden=true;
+ $('collectDetailText').textContent=S.noteTexts[n.text];$('collectDetailMeta').textContent=`收到時間：${receivedDate(n.at)}`;
+ $('collectDetailHistory').replaceChildren();$('collectDetail').showModal();
+}
+function renderCollection(){
+ const seen=new Map();for(const g of state.gifts){if(!seen.has(g.type))seen.set(g.type,[]);seen.get(g.type).push(g);}
+ $('collectionSummary').textContent=`已解鎖 ${seen.size} / ${Object.keys(S.giftNames).length} 款 · 共收到 ${state.counts.gifts} 份`;
+ const host=$('collectionCategories');host.replaceChildren();
+ for(const [title,types] of collectionGroups){
+  const section=document.createElement('section');section.className='collection-category';
+  const h=document.createElement('h3');h.textContent=`${title} · ${types.filter(t=>seen.has(t)).length} / ${types.length}`;section.append(h);
+  const grid=document.createElement('div');grid.className='collection-grid';
+  for(const type of types){
+   const owned=seen.get(type)||[];const b=document.createElement('button');b.type='button';b.className='collection-item'+(owned.length?'':' is-locked');b.disabled=!owned.length;
+   b.setAttribute('aria-label',owned.length?`${S.giftNames[type]}，收到 ${owned.length} 份`:'尚未解鎖的收藏品');
+   const im=new Image();im.src=giftImagePath(type);im.alt='';im.loading='lazy';
+   const name=document.createElement('strong');name.textContent=owned.length?S.giftNames[type]:'？？？';
+   const counter=document.createElement('small');counter.textContent=owned.length?`已收 × ${owned.length}`:'尚未收到';
+   b.append(im,name,counter);if(owned.length)b.addEventListener('click',()=>showCollectionDetail(type));grid.append(b);
+  }
+  section.append(grid);host.append(section);
+ }
+ const notes=state.home.notes,unique=new Set(notes.map(n=>n.text)).size;
+ $('noteCount').textContent=`· ${notes.length} 張`;
+ $('noteSummary').textContent=`共收到 ${notes.length} 張 · ${unique} 種不同內容`;
+ const list=$('noteList');list.replaceChildren();
+ if(!notes.length){const p=document.createElement('p');p.className='muted';p.textContent='還沒有紙條。偶爾在小屋看看，說不定有小驚喜。';list.append(p);}
+ notes.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='note-entry';const strong=document.createElement('strong'),p=document.createElement('span'),time=document.createElement('small');strong.textContent=`✉ 第 ${notes.length-i} 張`;p.textContent=S.noteTexts[n.text];time.textContent=receivedDate(n.at);b.append(strong,p,time);b.addEventListener('click',()=>showNoteDetail(n,notes.length-i));list.append(b);});
+}
+
 function welcome(last){const g=S.greeting(last);if(state.sleeping){$('speech').textContent='……老婆回來了。再陪我睡一下。';return;}if(mode==='work'){$('speech').textContent='老婆回來了？等我一下，馬上陪妳。';return;}const msgs={first:'老婆，歡迎來到我們的小屋。',quick:'這麼快就想我了？',short:'回來啦，過來坐一下。',long:'老婆回來了，抱一下。',day:'今天也來陪我了。早安或晚安，都有我在。'};$('speech').textContent=msgs[g];if(mode==='idle'&&!state.cozy.companion&&(g==='first'||g==='long'||g==='day'||g==='short'&&Math.random()<.5))play('wave',{done:()=>idle()});}
 function affection(a,forceOriginal=false){if(a==='snack'&&!forceOriginal&&state.home.room==='living'&&Math.random()<.75)a=S.festivalSnack(state);say(a);play(a,{repeat:a==='lie_wait'?3:a.startsWith('festival_')?3:1,done:()=>idle()});}
 function daily(){const now=Date.now();if(state.autoDaily&&now-lastDaily>60000&&now-lastInteraction>25000){lastDaily=now;const g=S.gift(state,now);if(g){save();giftPreview(g);$('speech').textContent=S.giftTexts[g.type][g.text];particle('♥');playGift(g);return;}const affectionOpts=['ask_pet','snack','lie_wait','ask_hug'];if(state.cozy.companion||Math.random()<.7){affection(affectionOpts[Math.floor(Math.random()*affectionOpts.length)]);return;}if(state.home.room==='living'&&Math.random()<.35){say('window_gazing');play('window_gazing',{repeat:2,done:()=>idle()});return;}const opts=state.energy<65?['rub_eyes','nuzzle','walk']:['work','walk','nuzzle'];const a=opts[Math.floor(Math.random()*opts.length)];if(a==='walk'){if(state.autoWalk)walking(true);return;}if(a==='rub_eyes'){say(a);play(a,{done:()=>idle()});return;}if(a==='nuzzle'){$('speech').textContent='老婆，借我蹭一下。';play('nuzzle',{done:()=>idle()});return;}say('work');play('work',{repeat:3,done:()=>idle()});return;}if(!state.cozy.companion&&state.autoWalk&&now-lastInteraction>35000&&now-lastWalk>55000)walking(true);}
@@ -135,7 +197,6 @@ function afterHug(){if(document.hidden||dialog.open||album.open||$('noteDialog')
 
 $('noteProp').addEventListener('click',()=>{const n=S.readNote(state);if(!n)return;lastInteraction=Date.now();renderHome();save();$('noteText').textContent=S.noteTexts[n.text];$('noteDate').textContent=new Date(n.at).toLocaleString('zh-TW');$('noteDialog').showModal();});
 $('closeNote').addEventListener('click',()=>$('noteDialog').close());
-function renderHomeAlbum(){const h=state.home,stats=$('albumStats');for(const [value,label] of [[h.hugs,'抱抱'],[Math.floor(h.companionMs/60000)+' 分','累計陪伴'],[h.amber,'遇見琥珀'],[h.lumi,'遇見 Lumi'],[h.pairs,'雙寵貼貼']]){const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');b.textContent=value;t.textContent=label;d.append(b,t);stats.append(d);}$('noteCount').textContent='· '+h.notes.length+' 張';const list=$('noteList');list.replaceChildren();if(!h.notes.length){const p=document.createElement('p');p.className='muted';p.textContent='偶爾在小屋找找，說不定有小驚喜。';list.append(p);}for(const n of h.notes){const d=document.createElement('article'),p=document.createElement('p'),t=document.createElement('small');d.className='gift-card';p.textContent=S.noteTexts[n.text];t.textContent=new Date(n.at).toLocaleString('zh-TW');d.append(p,t);list.append(d);}}
 
 // v3.3 additions
 Object.assign(meta,{rub_eyes:[6,220],stretch:[6,220]});
