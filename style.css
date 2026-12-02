@@ -73,7 +73,6 @@
 .album-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:15px 0}
 .album-tab{padding:11px 6px;border:1px solid #ead6c7;border-radius:13px;background:#fffdf8;color:#977886;font:inherit;font-size:13px;font-weight:700}
 .album-tab.is-active{background:#f4e1e8;border-color:#d1a8b8;color:#945a73}
-.collection-link{width:100%;padding:13px;margin-top:9px;border:1px solid #d9b6c2;border-radius:13px;background:#fae9ed;color:#935e72;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
 .collection-summary{font-size:13px;color:#9c637e;font-weight:700;margin:5px 0 12px}
 .collection-category{padding:10px 0;border-top:1px solid #eadace}
 #album .collection-category h3{margin:3px 0 10px;font-size:14px;color:#8b6a62}
@@ -98,3 +97,10 @@
 .collection-detail-history{border-top:1px solid #ecd9cc;max-height:210px;overflow:auto}
 .collection-detail-history p{padding:8px 0;border-bottom:1px solid #f1e4da;font-size:12px;line-height:1.5;color:#8c776d}
 @media(max-width:345px){.collection-grid{gap:5px}.collection-item{min-height:115px}.collection-item img{height:65px}}
+
+/* v4.0.8 three transparent daydream GIFs; preserve the existing hit zones. */
+.daydream-layer{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:1}
+.daydream-layer[hidden]{display:none!important}
+.daydream-layer img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.actor.daydreaming .sprite{visibility:hidden;animation:none!important}
+.actor.daydreaming .head,.actor.daydreaming .belly{z-index:3}
