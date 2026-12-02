@@ -31,7 +31,37 @@ function validate(data,now=Date.now()){
  if(!Array.isArray(data.gifts)||data.gifts.length>10000)throw Error('收藏格式錯誤');
  s.gifts=data.gifts.map(g=>{if(!g||!Object.hasOwn(giftTexts,g.type)||!Number.isFinite(g.at)||g.at<0||!Number.isInteger(g.text)||g.text<0||g.text>=giftTexts[g.type].length)throw Error('禮物格式錯誤');return {type:g.type,at:Math.min(g.at,now),text:g.text};});return s;
 }
-function advance(s,now=Date.now(),active=true){const start=s.updatedAt,end=Math.max(start,now),hours=clamp(end-start,0,MAX_GAP)/3600000;s.updatedAt=end;if(s.sleeping){const sleepEnd=s.extras?.napUntil&&!s.cozy?.night?Math.min(end,s.extras.napUntil):end;const sleepHours=clamp(sleepEnd-start,0,MAX_GAP)/3600000;s.energy=clamp(s.energy+144*sleepHours);}if(!active||s.cozy?.night||s.cozy?.companion)return s;for(const [k,rate] of Object.entries({food:2.4,mood:1.5,clean:1.6,...(s.sleeping?{}:{energy:2.0})})){s[k]=Math.max(Math.min(s[k],30),s[k]-rate*hours);}return s;}
+// v4.0.9: gentle pet-care progression. All modes progress, even when the tab is closed.
+// The longest catch-up is 8h; resource needs never fall below 20 through time alone.
+// The foreground/background multiplier softens absence without freezing the pet.
+const CARE_RATES={awake:{food:4.4,mood:3.0,energy:2.8,clean:3.8},
+ companion:{food:3.0,mood:1.6,energy:1.8,clean:2.4},
+ sleep:{food:1.8,mood:0.8,clean:1.2},
+ night:{food:0.8,mood:0.3,clean:0.6}};
+const CARE_FLOOR=20,AWAY_FACTOR=0.7;
+function spend(s,key,amount){s[key]=Math.max(Math.min(s[key],CARE_FLOOR),s[key]-Math.max(0,amount));}
+function advance(s,now=Date.now(),active=true){
+ const start=s.updatedAt,end=Math.max(start,now),elapsed=clamp(end-start,0,MAX_GAP),hours=elapsed/3600000;
+ s.updatedAt=end;if(!hours)return s;
+ const night=!!s.cozy?.night,nap=!!s.sleeping&&!night;
+ // A 90-second nap has its own deadline. Do not count hours beyond it as sleep.
+ const napMs=nap&&s.extras?.napUntil?clamp(s.extras.napUntil-start,0,elapsed):elapsed;
+ const sleepingMs=s.sleeping?(night?elapsed:napMs):0,awakeMs=elapsed-sleepingMs;
+ const factor=active?1:AWAY_FACTOR;
+ const sleepRates=night?CARE_RATES.night:CARE_RATES.sleep;
+ const wakeRates=s.cozy?.companion?CARE_RATES.companion:CARE_RATES.awake;
+ for(const k of ['food','mood','clean'])spend(s,k,(sleepRates[k]*sleepingMs+wakeRates[k]*awakeMs)/3600000*factor);
+ if(sleepingMs)s.energy=clamp(s.energy+144*sleepingMs/3600000);
+ if(awakeMs)spend(s,'energy',wakeRates.energy*awakeMs/3600000*factor);
+ return s;
+}
+const CARE_HINTS={food:'小曜肚子有點餓了，給他一顆飯糰？',mood:'小曜有點悶悶的，摸摸或親親他吧。',energy:'小曜有點累了，讓他睡一下。',clean:'小曜想泡個澡，洗香香。'};
+function careHint(s){
+ const sorted=keys.map(key=>({key,value:s[key]})).sort((a,b)=>a.value-b.value);
+ const need=sorted[0];if(need.value>65)return null;
+ return {key:need.key,urgent:need.value<=35,text:s.sleeping&&need.key==='energy'?'小曜正在休息，體力會慢慢回來。':CARE_HINTS[need.key]};
+}
+
 const changes={eat:{food:24,mood:4,bond:2},nuzzle:{mood:10,bond:2},shy:{mood:8,bond:3},bath:{clean:35,mood:3,bond:2},work:{energy:-1,mood:2,bond:1},walk:{mood:3,energy:-0.5,bond:1},poke:{mood:1,bond:1},angry:{},sleep:{bond:1},wake:{}};
 function reaction(s,a,now=Date.now()){if(s.lastAction==='angry'&&now-s.lastActionAt<=120000&&now>=s.lastActionAt){if(a==='shy')return '……不要以為親一下就沒事了。再親一下。';if(a==='nuzzle')return '哼……再摸一下，我就原諒妳。';}if(s.lastAction==='work'&&a==='shy'&&now-s.lastActionAt<120000)return '老婆，妳這樣我還怎麼認真上班。';return '';}
 function act(s,a,now=Date.now()){if(!Object.hasOwn(changes,a))throw Error('未知動作');advance(s,now);if(a==='wake')s.sleeping=false;else if(a==='sleep')s.sleeping=true;else s.sleeping=false;for(const [k,v] of Object.entries(changes[a]))s[k]=k==='bond'?Math.min(1e9,s[k]+v):clamp(s[k]+v);if(Object.hasOwn(s.counts,a))s.counts[a]=Math.min(1e9,s.counts[a]+1);if(a==='angry')s.counts.poke=Math.min(1e9,s.counts.poke+1);s.lastAction=a;s.lastActionAt=now;return s;}
@@ -67,4 +97,4 @@ function festivalForDate(date=new Date()){const d=new Date(date),l=lunarDate(d);
 function festivalTheme(s,date=new Date()){const p=s.extras.festival;return p==='auto'?festivalForDate(date):['mid','newyear','christmas'].includes(p)?p:'off';}
 function festivalSnack(s,date=new Date()){const t=festivalTheme(s,date);return s.extras.festivalFood?(t==='mid'?'festival_mooncake':t==='newyear'?'festival_radish':'snack'):'snack';}
 function sceneTrack(s,mode,date=new Date()){if(s.sleeping||s.cozy.night||['sleep','sleep_bed'].includes(mode))return 2;if(mode==='work'||s.cozy.companion)return 1;const h=date.getHours();return s.home.room==='bedroom'||h>=22||h<7?2:0;}
-const api={festivalForDate,festivalTheme,festivalSnack,sceneTrack,giftNames,hugFollowup,homeFresh,noteTexts,makeNote,readNote,countHome,KEY,keys,countKeys,giftTexts,fresh,resetStatus,validate,advance,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);
+const api={festivalForDate,festivalTheme,festivalSnack,sceneTrack,giftNames,hugFollowup,homeFresh,noteTexts,makeNote,readNote,countHome,KEY,keys,countKeys,giftTexts,fresh,resetStatus,validate,advance,careHint,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);

@@ -104,3 +104,10 @@
 .daydream-layer img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .actor.daydreaming .sprite{visibility:hidden;animation:none!important}
 .actor.daydreaming .head,.actor.daydreaming .belly{z-index:3}
+
+/* v4.0.9: gentle need indicators appear only when a resource needs attention. */
+.stat[data-care="low"]{--bar:#ce9866}
+.stat[data-care="urgent"]{--bar:#bd796d}
+.stat[data-care="urgent"] b{color:#a95f52}
+.care-hint:not([hidden]){margin:-2px 2px 0;padding:7px 11px;border:1px solid #eddcc9;border-radius:12px;background:#fff6eb;color:#927458;font-size:12px;line-height:1.35;text-align:center}
+.care-hint[data-care="urgent"]{background:#fff0ed;border-color:#e9c6bd;color:#a66358}
