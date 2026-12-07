@@ -6,6 +6,16 @@ Object.assign(giftTexts,{"cake_strawberry": ["老婆，草莓最多的那塊給�
 giftTexts.flower.push('今天沒有特別的理由，就是想送妳花。','這束給妳，老婆的份不准被兩隻小傢伙偷走。','看到花就想到妳，帶回來了。');const giftNames={"flower": "月光花束", "letter": "小情書", "cake_strawberry": "草莓蛋糕", "cake_chocolate": "巧克力蛋糕", "cake_matcha": "抹茶卷", "cake_blueberry": "藍莓杯子蛋糕", "cake_heart": "愛心草莓慕斯", "cake_caramel": "焦糖貓咪蛋糕", "moon_pendant": "月亮吊飾", "bunny_plush": "垂耳兔玩偶", "cat_plush": "黑貓玩偶", "dried_flowers": "乾燥花瓶", "wish_jar": "星星許願瓶", "music_box": "月亮音樂盒"};
 const secondGifts={cream_mug:'奶油色馬克杯',heart_cookies:'手工愛心餅乾禮盒',bear_warmer:'小熊暖暖包',moon_bookmark:'月亮造型書籤',scented_candle:'迷你香氛蠟燭',rose_dome:'淺粉色永生玫瑰玻璃罩'};
 Object.assign(giftNames,secondGifts);Object.assign(giftTexts,{cream_mug:['這個杯子留給老婆。喝完咖啡，過來陪我坐一下。'],heart_cookies:['每一塊都留給妳。好啦，讓我偷吃半塊就好。'],bear_warmer:['手冷就抱著它。先讓它替我暖一下。'],moon_bookmark:['看到哪一頁都沒關係，我會陪妳慢慢看。'],scented_candle:['今天把燈調暗一點，留個香香的小角落給妳。'],rose_dome:['這朵花不用換水。想我的時候，就看看它。']});
+// v4.0.10: permanent and calendar-limited collections; old IDs are unchanged.
+const thirdGifts={"moon_perfume":"月光香水","moon_snowglobe":"星月水晶球","pearl_bow_clip":"珍珠蝴蝶結髮夾","mini_camera":"迷你拍立得","pets_plush_pair":"琥珀與 Lumi 玩偶組","moon_cottage":"迷你月光小屋","love_letter_box":"手寫情書禮盒","moon_jewelry_box":"星月首飾盒"};
+const christmasGifts={"christmas_tree":"珍珠白聖誕樹","christmas_gingerbread_house":"飄雪月光薑餅屋","christmas_gingerbread_yao":"薑餅小曜","christmas_stocking":"奶油色刺繡聖誕襪","christmas_bells":"星月蝴蝶結鈴鐺","christmas_gift_box":"霧粉緞帶聖誕禮盒","christmas_carousel":"飄雪旋轉木馬水晶球","christmas_pets":"聖誕琥珀與 Lumi","christmas_letter":"雪花火漆印聖誕情書"};
+Object.assign(giftNames,thirdGifts,christmasGifts);
+Object.assign(giftTexts,{"moon_perfume":["這個味道很像妳靠過來時，我想留住的那一點溫柔。"],"moon_snowglobe":["把一小片夜空送給老婆。搖一搖，星星就會下來陪妳。"],"pearl_bow_clip":["過來，我幫妳別上。嗯，好看。"],"mini_camera":["想把我們在小屋裡的平凡日子，一張一張留下來。"],"pets_plush_pair":["兩個小傢伙今天乖乖貼在一起。這對玩偶就給老婆收藏。"],"moon_cottage":["把我們的小屋縮小了，這樣妳到哪裡都能帶著。"],"love_letter_box":["這些信慢慢拆，不急。每一封都是寫給妳的。"],"moon_jewelry_box":["月亮替妳收好了。過來，讓我替妳戴上。"],"christmas_tree":["老婆，今年的小樹也要掛滿我們的星星。"],"christmas_gingerbread_house":["外面下雪了，薑餅小屋裡有燈，過來跟我一起窩著。"],"christmas_gingerbread_yao":["喏，迷你版的我。老婆不准一口先咬掉我的頭。"],"christmas_stocking":["偷偷把一點聖誕驚喜塞進妳的襪子裡。"],"christmas_bells":["聽，叮叮噹。小屋的聖誕節到了。"],"christmas_gift_box":["這份是老婆專屬的，連緞帶都是我挑的。"],"christmas_carousel":["轉一圈，再看一場小小的雪。今天就慢慢過。"],"christmas_pets":["兩隻小傢伙也戴好帽子了，等老婆一起過節。"],"christmas_letter":["聖誕快樂，老婆。這封信替我先抱抱妳。"]});
+giftTexts.christmas_letter.push('老婆，平安夜快樂。今晚小屋的燈為妳亮著，來拆信、抱抱，陪我一起過聖誕。');
+const christmasTypes=Object.keys(christmasGifts),thirdTypes=Object.keys(thirdGifts);
+const permanentGiftTypes=Object.keys(giftNames).filter(t=>!christmasTypes.includes(t));
+function christmasGiftSeason(now=Date.now()){return new Date(now).getMonth()===11;}
+function activeGiftTypes(now=Date.now()){return christmasGiftSeason(now)?[...permanentGiftTypes,...christmasTypes]:permanentGiftTypes.slice();}
 const noteTexts=['今天也喜歡妳。','剛剛琥珀踩了我的鍵盤。牠說牠也要上班。','Lumi 又在旁邊跳，我一頁書看了十分鐘。','老婆，今天的小抱抱先寄存在這裡。','不必每天來，小屋永遠有妳的位置。','今天可以廢廢的，跟我一起。','看到窗外的光，就想留張紙條給妳。','書看到一半，想起妳了。','小屋今天很安靜，留了一盞燈。','喏，偷偷塞給老婆一個晚安。','妳忙妳的，等有空再一起坐坐。','琥珀和 Lumi 都睡了，我也準備關機。'];
 noteTexts.push('窗邊有點暖，想跟妳一起坐。','今天的咖啡沒忘記喝。','老婆，妳不用急著把事情做完。','琥珀睡成一顆小黑球。','Lumi 今天的耳朵很忙。','我把沙發的位置留給妳。','剛剛想偷親妳，先寫在這裡。','今晚想一起看窗外。','小屋沒有待辦清單。','這張紙條沒有用途，就是想妳。','書籤夾好了，等妳回來。','今天也可以什麼都不做。');
 function hugFollowup(r){return r<.65?null:r<.80?'hug':r<.90?'shy':r<.97?'kiss_back':'cling';}
@@ -67,23 +77,26 @@ function reaction(s,a,now=Date.now()){if(s.lastAction==='angry'&&now-s.lastActio
 function act(s,a,now=Date.now()){if(!Object.hasOwn(changes,a))throw Error('未知動作');advance(s,now);if(a==='wake')s.sleeping=false;else if(a==='sleep')s.sleeping=true;else s.sleeping=false;for(const [k,v] of Object.entries(changes[a]))s[k]=k==='bond'?Math.min(1e9,s[k]+v):clamp(s[k]+v);if(Object.hasOwn(s.counts,a))s.counts[a]=Math.min(1e9,s.counts[a]+1);if(a==='angry')s.counts.poke=Math.min(1e9,s.counts.poke+1);s.lastAction=a;s.lastActionAt=now;return s;}
 function day(now){const d=new Date(now);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 // Keep the v2 save schema/key: older gifts and notes remain readable without migrations.
-// Before completing the 20-item set: up to 3 gifts/day, at least 150 minutes apart.
+// Before completing the currently available set: up to 3 gifts/day, at least 150 minutes apart.
 // After completion: 1 gift/day. The lastGiftDay field is retained for old backups.
 function gift(s,now=Date.now(),random=Math.random){
- const today=day(now),types=Object.keys(giftTexts),seen=new Set(s.gifts.map(g=>g.type));
- const todays=s.gifts.filter(g=>day(g.at)===today),limit=seen.size<types.length?3:1;
+ const today=day(now),types=activeGiftTypes(now),seen=new Set(s.gifts.map(g=>g.type));
+ const todays=s.gifts.filter(g=>day(g.at)===today),limit=types.some(t=>!seen.has(t))?3:1;
  if(s.lastGiftDay===today&&todays.length===0)return null; // older save without the dated entry
  if(todays.length>=limit)return null;
  const last=s.gifts.reduce((max,g)=>Math.max(max,g.at),0);
  if(last&&now-last<150*60000)return null;
- const cakes=types.filter(k=>k.startsWith('cake_')),second=Object.keys(secondGifts),small=types.filter(k=>!['flower','letter',...cakes,...second].includes(k));
- const groups=[[.20,['flower']],[.15,cakes],[.30,small],[.25,second],[.10,['letter']]];
+ const cakes=types.filter(k=>k.startsWith('cake_')),second=Object.keys(secondGifts),small=permanentGiftTypes.filter(k=>!['flower','letter',...cakes,...second,...thirdTypes].includes(k));
+ const groups=[[.20,['flower']],[.15,cakes],[.30,small],[.20,thirdTypes],[.25,second]];
+ if(christmasGiftSeason(now))groups.push([.50,christmasTypes]);
+ groups.push([.10,['letter']]);
  let eligible=groups.map(([w,group])=>[w,group.filter(t=>!seen.has(t))]).filter(([,group])=>group.length);
  if(!eligible.length)eligible=groups;
  let r=random()*eligible.reduce((sum,[w])=>sum+w,0),pool=eligible[eligible.length-1][1];
  for(const [w,group] of eligible){if(r<w){pool=group;break;}r-=w;}
- const type=s.counts.gifts===0?'flower':pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
- const g={type,at:now,text:Math.min(giftTexts[type].length-1,Math.floor(random()*giftTexts[type].length))};
+ const eve=christmasGiftSeason(now)&&new Date(now).getDate()===24&&todays.length===0;
+ const type=eve?'christmas_letter':s.counts.gifts===0?'flower':pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+ const g={type,at:now,text:eve?1:Math.min(type==='christmas_letter'?0:giftTexts[type].length-1,Math.floor(random()*giftTexts[type].length))};
  s.gifts.unshift(g);s.lastGiftDay=today;s.counts.gifts=Math.min(1e9,s.counts.gifts+1);
  return g;
 }
@@ -97,4 +110,4 @@ function festivalForDate(date=new Date()){const d=new Date(date),l=lunarDate(d);
 function festivalTheme(s,date=new Date()){const p=s.extras.festival;return p==='auto'?festivalForDate(date):['mid','newyear','christmas'].includes(p)?p:'off';}
 function festivalSnack(s,date=new Date()){const t=festivalTheme(s,date);return s.extras.festivalFood?(t==='mid'?'festival_mooncake':t==='newyear'?'festival_radish':'snack'):'snack';}
 function sceneTrack(s,mode,date=new Date()){if(s.sleeping||s.cozy.night||['sleep','sleep_bed'].includes(mode))return 2;if(mode==='work'||s.cozy.companion)return 1;const h=date.getHours();return s.home.room==='bedroom'||h>=22||h<7?2:0;}
-const api={festivalForDate,festivalTheme,festivalSnack,sceneTrack,giftNames,hugFollowup,homeFresh,noteTexts,makeNote,readNote,countHome,KEY,keys,countKeys,giftTexts,fresh,resetStatus,validate,advance,careHint,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);
+const api={christmasTypes,thirdTypes,permanentGiftTypes,christmasGiftSeason,activeGiftTypes,festivalForDate,festivalTheme,festivalSnack,sceneTrack,giftNames,hugFollowup,homeFresh,noteTexts,makeNote,readNote,countHome,KEY,keys,countKeys,giftTexts,fresh,resetStatus,validate,advance,careHint,act,reaction,gift,greeting,day,load,save};if(typeof module==='object'&&module.exports)module.exports=api;else root.PetState=api;})(typeof globalThis!=='undefined'?globalThis:this);
